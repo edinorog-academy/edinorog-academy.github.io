@@ -155,6 +155,8 @@ h2{font-family:var(--display);margin:0;text-wrap:balance;font-size:22px;font-wei
 .find{display:flex;align-items:center;gap:12px;background:var(--deep);border-radius:16px;padding:10px 14px;text-align:left;width:100%}
 .find.newf{box-shadow:0 0 0 2px var(--sun),0 0 22px rgba(255,210,63,.4)}
 .find .fe{font-size:30px;line-height:1}
+.duo{display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.cimg{width:92px;height:92px;object-fit:contain}
 .fimg{width:52px;height:52px;flex:none;object-fit:contain}
 .nimg{width:140px;height:140px;object-fit:contain}
 .jc .fi{display:block;width:44px;height:44px;margin:0 auto;object-fit:contain}
@@ -354,7 +356,7 @@ function renderHome(){
   <button class="gcard" data-journal="1" style="--c:var(--lilac)"><span class="gicon"><svg viewBox="0 0 28 28"><path d="M3 5h10v18H3zM15 5h10v18H15z"/></svg></span><span class="gtxt"><span class="gname">Журнал открытий</span><span class="gmeta">${S.disc.length} из ${TOTAL} комбинаций</span></span><span class="gplay">Открыть</span></button>
   <div class="card"><div class="lbl">Достижения · ${S.ach.length} из ${ACH.length}</div>
     <div class="achs">${ACH.map(a=>`<div class="ach${S.ach.includes(a[0])?'':' off'}">${STAR}<div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}</div></div>
-  <div class="foot"><span>Прогресс сохраняется на этом телефоне · версия 11</span><button class="ghost" id="snd">Звук: ${S.sound?'вкл':'выкл'}</button></div>`;
+  <div class="foot"><span>Прогресс сохраняется на этом телефоне · версия 12</span><button class="ghost" id="snd">Звук: ${S.sound?'вкл':'выкл'}</button></div>`;
 }
 function goHome(){stopAll(); $('#play').hidden=true; $('#journal').hidden=true; clearScene(); $('#home').hidden=false; renderHome(); scrollTo(0,0)}
 
@@ -362,7 +364,7 @@ function goHome(){stopAll(); $('#play').hidden=true; $('#journal').hidden=true; 
 const PLACES=[['Волшебный лес','🌲','rgba(47,208,114,.38)'],['Белые горы','🏔️','rgba(120,160,255,.38)'],['Хрустальная пещера','💎','rgba(169,139,255,.42)'],['Замок в облаках','🏰','rgba(255,95,162,.36)'],['Морской берег','🌊','rgba(61,219,176,.36)'],['Тёплая пустыня','🏜️','rgba(255,170,60,.36)'],['Вулкан','🌋','rgba(255,90,70,.42)'],['Лунная поляна','🌙','rgba(255,210,63,.32)']].map(a=>({name:a[0],e:a[1],c:a[2]}));
 const COMPS=[['Светлячок','✨'],['Сова','🦉'],['Дракончик','🐉'],['Бабочка','🦋'],['Лисёнок','🦊'],['Кролик','🐇'],['Дельфин','🐬'],['Птенец феникса','🔥']].map(a=>({name:a[0],e:a[1]}));
 const FINDS=[['Лунный кристалл','🔮'],['Древний ключ','🗝️'],['Волшебный свиток','📜'],['Радужный цветок','🌸'],['Звёздная пыль','⭐'],['Сундучок','🎁'],['Тёплый мёд','🍯'],['Золотой жёлудь','🌰']].map(a=>({name:a[0],e:a[1]}));
-FINDS.forEach((f,i)=>{f.img='finds/f'+i+'.webp'});
+FINDS.forEach((f,i)=>{f.img='finds/f'+i+'.webp'}); COMPS.forEach((f,i)=>{f.img='comps/c'+i+'.webp'});
 const fimg=(f,c='fimg')=>`<img class="${c}" src="${f.img}" alt="${f.name}">`;
 const TOTAL=ORDER.length*512;
 const dec=x=>({g:x>>9,p:(x>>6)&7,c:(x>>3)&7,f:x&7});
@@ -440,7 +442,7 @@ function intro(id){
   stopAll(); const G=GAMES[id],L=S.games[id].lvl; CUR=roll(id); rollEvent(id);
   $('#home').hidden=true; $('#play').hidden=false; $('#play').style.setProperty('--c',G.c);
   $('#ptitle').textContent=G.name; $('#pscore').textContent=''; $('#tbar').hidden=true;
-  area.innerHTML=`<div class="panel">${mascot('','mid')}${EVT?evtHtml(id):''}<span class="pill">${G.skill} · уровень ${L}</span><h2>${G.name}</h2><p class="scene">${CUR.place.e} ${CUR.place.name} · с тобой ${CUR.comp.name} ${CUR.comp.e}</p><p>${G.rules}</p>${detail(id,L)?`<p class="det">${detail(id,L)}</p>`:''}<button class="btn primary wide" id="go">Начать</button></div>`;
+  area.innerHTML=`<div class="panel"><div class="duo">${mascot('','mid')}${fimg(CUR.comp,'cimg')}</div>${EVT?evtHtml(id):''}<span class="pill">${G.skill} · уровень ${L}</span><h2>${G.name}</h2><p class="scene">${CUR.place.e} ${CUR.place.name} · с тобой ${CUR.comp.name} ${CUR.comp.e}</p><p>${G.rules}</p>${detail(id,L)?`<p class="det">${detail(id,L)}</p>`:''}<button class="btn primary wide" id="go">Начать</button></div>`;
   if(EVT){beep(true); try{navigator.vibrate&&navigator.vibrate(50)}catch(e){}}
   setScene(CUR); $('#ptitle').textContent=G.name+' '+CUR.comp.e;
   $('#go').onclick=()=>START[id]();
@@ -467,7 +469,7 @@ function finish(id,score,newLvl,big,sub){
   const up=newLvl>old,down=newLvl<old,rec=g.plays>1&&score>prevBest;
   const nxt=ORDER.find(k=>!S.today.done.includes(k));
   $('#pscore').textContent='';
-  area.innerHTML=`<div class="panel">${mascot(down?'':'happy','mid')}
+  area.innerHTML=`<div class="panel"><div class="duo">${mascot(down?'':'happy','mid')}${fimg(CUR.comp,'cimg')}</div>
     <div class="big">${big}</div><p>${sub}</p>${findHtml(nv)}
     <div class="chips"><span class="chip hot">+${xp} XP</span>${EVT?`<span class="chip up">${EVT.e} ${EVT.name}</span>`:''}<span class="chip${up?' up':''}">${up||down?`Уровень ${old} → ${newLvl}`:`Уровень ${newLvl}`}</span>${rec?'<span class="chip hot">Новый рекорд</span>':''}</div>
     ${pl1>pl0?`<div class="news">${STAR}Уровень игрока ${pl1}: ${title(pl1)}</div>`:''}

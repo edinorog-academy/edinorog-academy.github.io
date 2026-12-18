@@ -1,6 +1,6 @@
 // Offline support: the page itself is network-first (so updates arrive), everything else cache-first.
-const CACHE = 'unicorn-v11';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './unicorn.webp', './unicorn-head.webp', './finds/f0.webp', './finds/f1.webp', './finds/f2.webp', './finds/f3.webp', './finds/f4.webp', './finds/f5.webp', './finds/f6.webp', './finds/f7.webp'];
+const CACHE = 'unicorn-v12';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './unicorn.webp', './unicorn-head.webp', './finds/f0.webp', './finds/f1.webp', './finds/f2.webp', './finds/f3.webp', './finds/f4.webp', './finds/f5.webp', './finds/f6.webp', './finds/f7.webp', './comps/c0.webp', './comps/c1.webp', './comps/c2.webp', './comps/c3.webp', './comps/c4.webp', './comps/c5.webp', './comps/c6.webp', './comps/c7.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
