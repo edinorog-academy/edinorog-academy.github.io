@@ -155,6 +155,10 @@ h2{font-family:var(--display);margin:0;text-wrap:balance;font-size:22px;font-wei
 .find{display:flex;align-items:center;gap:12px;background:var(--deep);border-radius:16px;padding:10px 14px;text-align:left;width:100%}
 .find.newf{box-shadow:0 0 0 2px var(--sun),0 0 22px rgba(255,210,63,.4)}
 .find .fe{font-size:30px;line-height:1}
+.fimg{width:52px;height:52px;flex:none;object-fit:contain}
+.nimg{width:140px;height:140px;object-fit:contain}
+.jc .fi{display:block;width:44px;height:44px;margin:0 auto;object-fit:contain}
+.jl .fl{width:30px;height:30px;flex:none;object-fit:contain}
 .find div{flex:1;min-width:0}
 .find b{display:block}
 .find small{display:block;color:var(--muted);font-weight:700;font-size:12px}
@@ -350,7 +354,7 @@ function renderHome(){
   <button class="gcard" data-journal="1" style="--c:var(--lilac)"><span class="gicon"><svg viewBox="0 0 28 28"><path d="M3 5h10v18H3zM15 5h10v18H15z"/></svg></span><span class="gtxt"><span class="gname">Журнал открытий</span><span class="gmeta">${S.disc.length} из ${TOTAL} комбинаций</span></span><span class="gplay">Открыть</span></button>
   <div class="card"><div class="lbl">Достижения · ${S.ach.length} из ${ACH.length}</div>
     <div class="achs">${ACH.map(a=>`<div class="ach${S.ach.includes(a[0])?'':' off'}">${STAR}<div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}</div></div>
-  <div class="foot"><span>Прогресс сохраняется на этом телефоне · версия 10</span><button class="ghost" id="snd">Звук: ${S.sound?'вкл':'выкл'}</button></div>`;
+  <div class="foot"><span>Прогресс сохраняется на этом телефоне · версия 11</span><button class="ghost" id="snd">Звук: ${S.sound?'вкл':'выкл'}</button></div>`;
 }
 function goHome(){stopAll(); $('#play').hidden=true; $('#journal').hidden=true; clearScene(); $('#home').hidden=false; renderHome(); scrollTo(0,0)}
 
@@ -358,6 +362,8 @@ function goHome(){stopAll(); $('#play').hidden=true; $('#journal').hidden=true; 
 const PLACES=[['Волшебный лес','🌲','rgba(47,208,114,.38)'],['Белые горы','🏔️','rgba(120,160,255,.38)'],['Хрустальная пещера','💎','rgba(169,139,255,.42)'],['Замок в облаках','🏰','rgba(255,95,162,.36)'],['Морской берег','🌊','rgba(61,219,176,.36)'],['Тёплая пустыня','🏜️','rgba(255,170,60,.36)'],['Вулкан','🌋','rgba(255,90,70,.42)'],['Лунная поляна','🌙','rgba(255,210,63,.32)']].map(a=>({name:a[0],e:a[1],c:a[2]}));
 const COMPS=[['Светлячок','✨'],['Сова','🦉'],['Дракончик','🐉'],['Бабочка','🦋'],['Лисёнок','🦊'],['Кролик','🐇'],['Дельфин','🐬'],['Птенец феникса','🔥']].map(a=>({name:a[0],e:a[1]}));
 const FINDS=[['Лунный кристалл','🔮'],['Древний ключ','🗝️'],['Волшебный свиток','📜'],['Радужный цветок','🌸'],['Звёздная пыль','⭐'],['Сундучок','🎁'],['Тёплый мёд','🍯'],['Золотой жёлудь','🌰']].map(a=>({name:a[0],e:a[1]}));
+FINDS.forEach((f,i)=>{f.img='finds/f'+i+'.webp'});
+const fimg=(f,c='fimg')=>`<img class="${c}" src="${f.img}" alt="${f.name}">`;
 const TOTAL=ORDER.length*512;
 const dec=x=>({g:x>>9,p:(x>>6)&7,c:(x>>3)&7,f:x&7});
 const mk=code=>{const d=dec(code);return {...d,code,place:PLACES[d.p],comp:COMPS[d.c],find:FINDS[d.f]}};
@@ -396,7 +402,7 @@ function recordFind(){
   }
   return {isNew,firsts,C};
 }
-const findHtml=nv=>`<div class="find${nv.isNew?' newf':''}"><span class="fe">${nv.C.find.e}</span><div><b>${nv.C.find.name}</b><small>${nv.C.place.name} · ${nv.C.comp.name}</small></div>${nv.isNew?'<span class="chip hot">Впервые!</span>':''}</div>`;
+const findHtml=nv=>`<div class="find${nv.isNew?' newf':''}">${fimg(nv.C.find)}<div><b>${nv.C.find.name}</b><small>${nv.C.place.name} · ${nv.C.comp.name}</small></div>${nv.isNew?'<span class="chip hot">Впервые!</span>':''}</div>`;
 function fanfare(){
   if(!S.sound) return;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime;
@@ -404,15 +410,15 @@ function fanfare(){
 }
 function burst(nv){
   const C=nv.C,o=document.createElement('div'); o.className='nov';
-  o.innerHTML=`<div class="rays"></div><div class="nbox"><div class="ne">${C.find.e}</div><h3>Такое у тебя впервые!</h3><p>${C.place.name} · ${C.comp.name}</p><p>Находка: <b>${C.find.name}</b></p>${nv.firsts.map(f=>`<span class="chip up">${f}</span>`).join('')}<small>нажми, чтобы закрыть</small></div>`;
+  o.innerHTML=`<div class="rays"></div><div class="nbox"><div class="ne">${fimg(C.find,'nimg')}</div><h3>Такое у тебя впервые!</h3><p>${C.place.name} · ${C.comp.name}</p><p>Находка: <b>${C.find.name}</b></p>${nv.firsts.map(f=>`<span class="chip up">${f}</span>`).join('')}<small>нажми, чтобы закрыть</small></div>`;
   const kill=()=>o.remove(); o.onclick=kill; document.body.append(o); setTimeout(kill,4500);
   fanfare(); try{navigator.vibrate&&navigator.vibrate([60,40,90])}catch(e){}
 }
 function openJournal(){
   $('#home').hidden=true; $('#journal').hidden=false; scrollTo(0,0);
   const d=S.disc,P=new Set(),C=new Set(),F=new Set(); d.forEach(x=>{const k=dec(x);P.add(k.p);C.add(k.c);F.add(k.f)});
-  const row=(arr,set)=>arr.map((a,i)=>set.has(i)?`<div class="jc on"><span>${a.e}</span><b>${a.name}</b></div>`:`<div class="jc"><span>?</span><b>???</b></div>`).join('');
-  const last=d.slice(-8).reverse().map(x=>{const m=mk(x);return `<div class="jl"><span>${m.find.e}</span>${m.find.name}: ${m.place.name}, ${m.comp.name}, ${GAMES[ORDER[m.g]].name}</div>`}).join('');
+  const row=(arr,set)=>arr.map((a,i)=>set.has(i)?`<div class="jc on">${a.img?fimg(a,'fi'):`<span>${a.e}</span>`}<b>${a.name}</b></div>`:`<div class="jc"><span>?</span><b>???</b></div>`).join('');
+  const last=d.slice(-8).reverse().map(x=>{const m=mk(x);return `<div class="jl">${fimg(m.find,'fl')}${m.find.name}: ${m.place.name}, ${m.comp.name}, ${GAMES[ORDER[m.g]].name}</div>`}).join('');
   $('#journal').innerHTML=`<div class="phead"><button class="ghost" id="jback">← Назад</button><div class="ptitle">Журнал открытий</div></div>
   <div class="card"><div class="jnum">${d.length}</div><p class="jnote">комбинаций открыто из ${TOTAL}. Чем больше открыто, тем реже появляются новые, и каждая становится особым моментом. Неожиданных событий было: ${S.evCount}.</p></div>
   <div class="card"><div class="lbl">Места · ${P.size} из ${PLACES.length}</div><div class="jg">${row(PLACES,P)}</div></div>
