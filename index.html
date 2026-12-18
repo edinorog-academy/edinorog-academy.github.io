@@ -193,6 +193,15 @@ h2{font-family:var(--display);margin:0;text-wrap:balance;font-size:22px;font-wei
 .btn:disabled{opacity:.5}
 .draw{background:var(--ink);border-radius:20px;overflow:hidden;width:100%;max-width:340px;margin:0 auto;aspect-ratio:1}
 .draw canvas{display:block;width:100%;height:100%;touch-action:none}
+.helpbtn{width:100%;padding:12px 18px;font-size:15px}
+.help{gap:10px}
+.help h3{margin:0;font-family:var(--display);font-size:16px;color:var(--sun)}
+.help p,.help li{margin:0;font-weight:600;line-height:1.5;font-size:15px}
+.help ol,.help ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.help .tip{color:var(--muted);font-size:14px}
+.help details{background:var(--deep);border-radius:14px;padding:10px 14px}
+.help details[open]{display:flex;flex-direction:column;gap:8px}
+.help summary{cursor:pointer;font-weight:800;font-size:15px;list-style-position:inside}
 @keyframes fadein{from{opacity:0}}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes pop2{from{transform:scale(.4);opacity:0}}
@@ -219,6 +228,7 @@ h2{font-family:var(--display);margin:0;text-wrap:balance;font-size:22px;font-wei
     <div id="area"></div>
   </section>
   <section id="journal" class="screen" hidden></section>
+  <section id="help" class="screen" hidden></section>
 </main>
 
 <script>
@@ -319,7 +329,7 @@ function radar(){
   const cx=160,cy=108,R=72,pt=(i,v)=>{const a=(-90+i*360/ORDER.length)*Math.PI/180;return [cx+R*v*Math.cos(a),cy+R*v*Math.sin(a)]};
   const P=a=>a.map(n=>n.toFixed(1)).join(',');
   const vals=ORDER.map(k=>Math.max(.06,S.games[k].lvl/GAMES[k].max));
-  let s=`<svg class="radar" viewBox="0 0 320 206" role="img" aria-label="Уровни навыков">`;
+  let s=`<svg class="radar" viewBox="-56 0 432 206" role="img" aria-label="Уровни навыков">`;
   for(const v of [.25,.5,.75,1]) s+=`<polygon class="rg" points="${ORDER.map((_,i)=>P(pt(i,v))).join(' ')}"/>`;
   ORDER.forEach((_,i)=>{const[x,y]=pt(i,1);s+=`<line class="rg" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`});
   s+=`<polygon class="rp" points="${vals.map((v,i)=>P(pt(i,v))).join(' ')}"/>`;
@@ -341,6 +351,7 @@ function renderHome(){
     <div class="streak" title="Дней подряд">${FLAME}<div>${st}<small>${plural(st,'день','дня','дней')} подряд</small></div></div>
   </div>
   <div class="hero">${mascot(left.length?'':'happy','big')}<div class="bubble"><b>Единорог</b>${say}</div></div>
+  <button class="btn helpbtn" data-help="1">❓ Как играть</button>
   <div class="card">
     <div class="lbl">Тренировка дня · ${done.length} из ${ORDER.length}</div>
     <div class="dots">${ORDER.map(k=>`<div class="dot${done.includes(k)?' done':''}" style="--c:${GAMES[k].c}">${GAMES[k].skill}</div>`).join('')}</div>
@@ -355,9 +366,9 @@ function renderHome(){
   <button class="gcard" data-journal="1" style="--c:var(--lilac)"><span class="gicon"><svg viewBox="0 0 28 28"><path d="M3 5h10v18H3zM15 5h10v18H15z"/></svg></span><span class="gtxt"><span class="gname">Журнал открытий</span><span class="gmeta">${S.disc.length} из ${TOTAL} комбинаций</span></span><span class="gplay">Открыть</span></button>
   <div class="card"><div class="lbl">Достижения · ${S.ach.length} из ${ACH.length}</div>
     <div class="achs">${ACH.map(a=>`<div class="ach${S.ach.includes(a[0])?'':' off'}">${STAR}<div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}</div></div>
-  <div class="foot"><span>Прогресс сохраняется на этом телефоне · версия 13</span><button class="ghost" id="snd">Звук: ${S.sound?'вкл':'выкл'}</button></div>`;
+  <div class="foot"><span>Прогресс сохраняется на этом телефоне · версия 14</span><button class="ghost" id="snd">Звук: ${S.sound?'вкл':'выкл'}</button></div>`;
 }
-function goHome(){stopAll(); $('#play').hidden=true; $('#journal').hidden=true; clearScene(); $('#home').hidden=false; renderHome(); scrollTo(0,0)}
+function goHome(){stopAll(); $('#play').hidden=true; $('#journal').hidden=true; $('#help').hidden=true; clearScene(); $('#home').hidden=false; renderHome(); scrollTo(0,0)}
 
 /* ---------- novelty collector: place x companion x game x find ---------- */
 const PLACES=[['Волшебный лес','🌲','rgba(47,208,114,.38)'],['Белые горы','🏔️','rgba(120,160,255,.38)'],['Хрустальная пещера','💎','rgba(169,139,255,.42)'],['Замок в облаках','🏰','rgba(255,95,162,.36)'],['Морской берег','🌊','rgba(61,219,176,.36)'],['Тёплая пустыня','🏜️','rgba(255,170,60,.36)'],['Вулкан','🌋','rgba(255,90,70,.42)'],['Лунная поляна','🌙','rgba(255,210,63,.32)']].map(a=>({name:a[0],e:a[1],c:a[2]}));
@@ -430,6 +441,21 @@ function openJournal(){
   $('#jback').onclick=goHome;
 }
 
+const HELP=`<div class="phead"><button class="ghost" id="hback">← Назад</button><div class="ptitle">Как играть</div></div>
+<div class="card help"><h3>Что это за игра</h3><p>Это тренажёр для мозга. Каждый день тебя ждут <b>6 коротких игр</b>: на память, внимание, скорость, счёт в уме, логику и фантазию. Почти все игры длятся 1–2 минуты, «Мастерская идей» около 4 минут. Вся тренировка займёт 10–15 минут. Играть можно бесплатно, в браузере на телефоне или компьютере.</p><p>Тебя встретит Единорог. Он подсказывает, что делать, и радуется твоим успехам.</p></div>
+<div class="card help"><h3>Как начать</h3><ol><li>Нажми большую кнопку <b>«Начать тренировку»</b>.</li><li>Перед каждой игрой прочитай правило и нажми <b>«Начать»</b>.</li><li>Сыграй все 6 игр, и за тренировку дня получишь бонус <b>+50 XP</b>.</li><li>Завтра придёт новая тренировка. Играть можно и сверх неё, когда захочешь.</li></ol><p class="tip">Лучше заниматься по 10–15 минут каждый день, чем целый час раз в неделю.</p></div>
+<div class="card help"><h3>Шесть игр</h3><p class="tip">Нажми на игру, чтобы прочитать правила.</p>
+<details><summary>Звёздная карта · память</summary><p>На пару секунд вспыхнут клетки. Запомни их. Когда погаснут, нажми все, что светились, в любом порядке. Ошибся, и раунд закончился. Всего 5 раундов.</p><p class="tip">Совет: запоминай не каждую клетку отдельно, а фигуру, которую они вместе образуют.</p></details>
+<details><summary>Таблица Шульте · внимание</summary><p>В таблице числа. Нажимай их по порядку как можно быстрее. Обычно от 1 и дальше, а на некоторых уровнях наоборот, от самого большого. Вверху всегда написано, какое число искать. Каждая ошибка добавляет к времени 1,5 секунды.</p><p class="tip">Совет: смотри в центр таблицы и не бегай глазами. Числа вокруг видны краем глаза, это и есть боковое зрение.</p></details>
+<details><summary>Цветовой обман · скорость</summary><p>Написано слово, например «синий», а буквы покрашены в другой цвет, например в красный. Нажми цветную кнопку <b>того цвета, которым написано слово</b>, то есть красную. Само слово не читай. Время 30 секунд.</p><p>С 4 уровня иногда появляется подсказка <b>«смысл слова»</b>. Тогда наоборот: выбирай цвет, который назван словом, то есть синий.</p></details>
+<details><summary>Быстрый счёт · счёт в уме</summary><p>Появляется пример, например 7 + 8. Посчитай в уме и выбери верный ответ из четырёх. Чем меньше ошибок, тем выше точность. Время 45 секунд.</p></details>
+<details><summary>Продолжи ряд · логика</summary><p>Дан ряд чисел, например 2, 4, 6, 8. Найди правило, по которому он идёт. Это и называется закономерность: здесь каждое число больше на 2. Выбери следующее число, то есть 10. Время 60 секунд.</p></details>
+<details><summary>Мастерская идей · фантазия</summary><p>Три вида заданий:</p><ul><li><b>Что общего.</b> Даны три предмета, например «арбуз, мяч, луна». Найди, что у них общего: все круглые. Здесь правильный ответ есть. Осторожно, ловушки: они подходят только к одному-двум предметам.</li><li><b>История.</b> Даны случайные картинки. Придумай в уме историю, в которой есть всё это, и нажми «Готово».</li><li><b>Закорючка.</b> Дана каракуля. Дорисуй её пальцем так, чтобы получился рисунок на заданную тему, и дай ему название.</li></ul><p class="tip">В историях и рисунках правильных ответов нет: необычная идея ценнее правильной. Задания каждый раз собираются заново и почти не повторяются.</p></details></div>
+<div class="card help"><h3>Уровни, очки и награды</h3><ul><li><b>Уровень.</b> У каждой игры свой уровень. Играешь хорошо, и игра становится чуть сложнее. Трудно, и она сама станет проще. Мозг лучше всего растёт там, где немного трудно, но получается.</li><li><b>Не больше ступени в день.</b> Уровень растёт не быстрее, чем на одну ступень в день, чтобы мозг успевал привыкнуть.</li><li><b>XP — очки опыта.</b> Даются за каждую игру. Полоска вверху показывает, сколько осталось до следующего уровня игрока.</li><li><b>Дни подряд.</b> Огонёк считает, сколько дней подряд ты занимался.</li><li><b>Достижения.</b> Награды за успехи, например «Три дня подряд», «Неделя силы», «Пятёрка» (5 уровень в любой игре), «Тысяча искр» (1000 XP).</li><li><b>Журнал открытий.</b> В каждой игре новое место и новый спутник, а в конце находка. Новые сочетания собираются в журнал. Иногда случается неожиданное событие, например «Радуга» удваивает опыт.</li></ul></div>
+<div class="card help"><h3>Если что-то пошло не так</h3><ul><li><b>Ошибся.</b> Ничего страшного: игра подстроится и станет чуть проще.</li><li><b>Закрыл игру.</b> Прогресс хранится только в этом браузере на этом телефоне или компьютере. На другом устройстве или в другом браузере всё начнётся заново. Если очистить данные браузера, прогресс пропадёт.</li><li><b>Хочешь поиграть ещё.</b> Играй в любую игру сколько угодно, тренировка дня от этого не пропадёт.</li></ul></div>
+<div class="card help"><h3>Советы, чтобы мозг рос быстрее</h3><ul><li>Сделай перед игрой зарядку или прогуляйся: внимание проснётся быстрее.</li><li>Высыпайся: сон закрепляет то, чему ты научился за день.</li><li>Не расстраивайся, если уровень иногда падает. Это нормально.</li></ul></div>
+<button class="btn primary" id="hback2">Понятно, играем!</button>`;
+function openHelp(){$('#home').hidden=true; $('#help').hidden=false; $('#help').innerHTML=HELP; $('#hback').onclick=goHome; $('#hback2').onclick=goHome; scrollTo(0,0)}
 /* ---------- game shell ---------- */
 function detail(id,L){
   if(id==='mem'){const k=memK(L),n=memN(k);return `На этом уровне: ${k} клеток на поле ${n}×${n}.`}
@@ -740,6 +766,7 @@ const START={
 
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-journal]')) return openJournal();
+  if(e.target.closest('[data-help]')) return openHelp();
   const p=e.target.closest('[data-play]'); if(p) return intro(p.dataset.play);
   if(e.target.closest('#snd')){S.sound=!S.sound; save(); renderHome()}
 });
